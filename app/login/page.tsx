@@ -5,20 +5,21 @@ import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
+import toast from 'react-hot-toast'; // ← ADD THIS
 
 export default function LoginPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
     setLoading(true);
-    setError("");
+
+    // Show loading toast
+    const loadingToast = toast.loading('Signing in...');
 
     try {
       const response = await axios.post('/api/users/login', {
@@ -28,12 +29,19 @@ export default function LoginPage() {
 
       console.log("Login successful:", response.data);
       
-      // Redirect to dashboard or home page after successful login
-      router.push('/profile');
+      // Dismiss loading and show success
+      toast.dismiss(loadingToast);
+      toast.success('Login successful! Welcome back.');
+      
+      // Redirect to dashboard
+      router.push('/dashboard');
       
     } catch (error: any) {
       console.error("Login error:", error);
-      setError(error.response?.data?.error || 'Invalid email or password'); 
+      
+      // Dismiss loading and show error
+      toast.dismiss(loadingToast);
+      toast.error(error.response?.data?.error || 'Invalid email or password');
     } finally {
       setLoading(false);
     }
@@ -50,12 +58,6 @@ export default function LoginPage() {
             <h1 className="text-3xl font-bold text-slate-900">Welcome back</h1>
             <p className="text-slate-500 mt-2">Sign in to your account</p>
           </div>
-
-          {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-600">{error}</p>
-            </div>
-          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
@@ -121,7 +123,7 @@ export default function LoginPage() {
                 />
                 <span className="ml-2 text-sm text-slate-600">Remember me</span>
               </label>
-              <Link href="#" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">
+              <Link href="/forgot-password" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">
                 Forgot password?
               </Link>
             </div>

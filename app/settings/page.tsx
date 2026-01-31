@@ -1,9 +1,20 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { User, Mail, Lock, ArrowLeft, Save, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
-import axios from 'axios';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  User,
+  Mail,
+  Lock,
+  ArrowLeft,
+  Save,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  CheckCircle,
+} from "lucide-react";
+import axios from "axios";
+import toast from "react-hot-toast";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -17,14 +28,14 @@ export default function SettingsPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [formData, setFormData] = useState({
-    name: '',
-    email: ''
+    name: "",
+    email: "",
   });
 
   const [passwordData, setPasswordData] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: ''
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
   });
 
   useEffect(() => {
@@ -33,16 +44,16 @@ export default function SettingsPage() {
 
   const getUserDetails = async () => {
     try {
-      const response = await axios.get('/api/users/me');
+      const response = await axios.get("/api/users/me");
       setUser(response.data.user);
       setFormData({
         name: response.data.user.name,
-        email: response.data.user.email
+        email: response.data.user.email,
       });
     } catch (error: any) {
-      console.error('Error:', error);
+      console.error("Error:", error);
       if (error.response?.status === 401) {
-        router.push('/login');
+        router.push("/login");
       }
     } finally {
       setLoading(false);
@@ -52,7 +63,7 @@ export default function SettingsPage() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
     setError("");
     setSuccess("");
@@ -61,7 +72,7 @@ export default function SettingsPage() {
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPasswordData({
       ...passwordData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
     setError("");
     setSuccess("");
@@ -70,23 +81,21 @@ export default function SettingsPage() {
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setError("");
-    setSuccess("");
+    const loadingToast = toast.loading("Updating profile...");
 
     try {
-      const response = await axios.put('/api/users/update', {
+      const response = await axios.put("/api/users/update", {
         name: formData.name,
-        email: formData.email
+        email: formData.email,
       });
 
-      setSuccess("Profile updated successfully!");
+      toast.dismiss(loadingToast);
+      toast.success("Profile updated successfully!");
       setUser(response.data.user);
-      
-      // Clear success message after 3 seconds
-      setTimeout(() => setSuccess(""), 3000);
     } catch (error: any) {
-      console.error('Update error:', error);
-      setError(error.response?.data?.error || 'Failed to update profile');
+      console.error("Update error:", error);
+      toast.dismiss(loadingToast);
+      toast.error(error.response?.data?.error || "Failed to update profile");
     } finally {
       setSaving(false);
     }
@@ -95,39 +104,36 @@ export default function SettingsPage() {
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validation
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setError("New passwords do not match");
+      toast.error("New passwords do not match");
       return;
     }
 
     if (passwordData.newPassword.length < 6) {
-      setError("Password must be at least 6 characters");
+      toast.error("Password must be at least 6 characters");
       return;
     }
 
     setSaving(true);
-    setError("");
-    setSuccess("");
+    const loadingToast = toast.loading("Updating password...");
 
     try {
-      await axios.put('/api/users/update', {
+      await axios.put("/api/users/update", {
         currentPassword: passwordData.currentPassword,
-        newPassword: passwordData.newPassword
+        newPassword: passwordData.newPassword,
       });
 
-      setSuccess("Password updated successfully!");
+      toast.dismiss(loadingToast);
+      toast.success("Password updated successfully!");
       setPasswordData({
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: ''
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
       });
-
-      // Clear success message after 3 seconds
-      setTimeout(() => setSuccess(""), 3000);
     } catch (error: any) {
-      console.error('Password update error:', error);
-      setError(error.response?.data?.error || 'Failed to update password');
+      console.error("Password update error:", error);
+      toast.dismiss(loadingToast);
+      toast.error(error.response?.data?.error || "Failed to update password");
     } finally {
       setSaving(false);
     }
@@ -149,7 +155,7 @@ export default function SettingsPage() {
       <div className="max-w-4xl mx-auto">
         {/* Back Button */}
         <button
-          onClick={() => router.push('/dashboard')}
+          onClick={() => router.push("/dashboard")}
           className="mb-6 px-4 py-2 border text-black cursor-pointer border-slate-300 rounded-lg hover:bg-white transition flex items-center gap-2 bg-white"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -159,7 +165,9 @@ export default function SettingsPage() {
         {/* Header */}
         <div className="bg-white rounded-2xl shadow-xl p-8 mb-6">
           <h1 className="text-3xl font-bold text-slate-900">Settings</h1>
-          <p className="text-slate-600 mt-2">Manage your account settings and preferences</p>
+          <p className="text-slate-600 mt-2">
+            Manage your account settings and preferences
+          </p>
         </div>
 
         {/* Success/Error Messages */}
@@ -185,15 +193,22 @@ export default function SettingsPage() {
                 <User className="w-5 h-5 text-indigo-600" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-slate-900">Profile Information</h2>
-                <p className="text-sm text-slate-600">Update your personal details</p>
+                <h2 className="text-xl font-semibold text-slate-900">
+                  Profile Information
+                </h2>
+                <p className="text-sm text-slate-600">
+                  Update your personal details
+                </p>
               </div>
             </div>
 
             <form onSubmit={handleUpdateProfile} className="space-y-5">
               {/* Name Input */}
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-slate-700 mb-2">
+                <label
+                  htmlFor="name"
+                  className="block text-sm font-medium text-slate-700 mb-2"
+                >
                   Full Name
                 </label>
                 <div className="relative">
@@ -216,7 +231,10 @@ export default function SettingsPage() {
 
               {/* Email Input */}
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-2">
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium text-slate-700 mb-2"
+                >
                   Email Address
                 </label>
                 <div className="relative">
@@ -244,7 +262,7 @@ export default function SettingsPage() {
                 className="w-full bg-indigo-600 cursor-pointer text-white py-3 rounded-lg font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 <Save className="w-4 h-4" />
-                {saving ? 'Saving...' : 'Save Changes'}
+                {saving ? "Saving..." : "Save Changes"}
               </button>
             </form>
           </div>
@@ -256,7 +274,9 @@ export default function SettingsPage() {
                 <Lock className="w-5 h-5 text-red-600" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-slate-900">Change Password</h2>
+                <h2 className="text-xl font-semibold text-slate-900">
+                  Change Password
+                </h2>
                 <p className="text-sm text-slate-600">Update your password</p>
               </div>
             </div>
@@ -264,7 +284,10 @@ export default function SettingsPage() {
             <form onSubmit={handleUpdatePassword} className="space-y-5">
               {/* Current Password */}
               <div>
-                <label htmlFor="currentPassword" className="block text-sm font-medium text-slate-700 mb-2">
+                <label
+                  htmlFor="currentPassword"
+                  className="block text-sm font-medium text-slate-700 mb-2"
+                >
                   Current Password
                 </label>
                 <div className="relative">
@@ -299,7 +322,10 @@ export default function SettingsPage() {
 
               {/* New Password */}
               <div>
-                <label htmlFor="newPassword" className="block text-sm font-medium text-slate-700 mb-2">
+                <label
+                  htmlFor="newPassword"
+                  className="block text-sm font-medium text-slate-700 mb-2"
+                >
                   New Password
                 </label>
                 <div className="relative">
@@ -334,7 +360,10 @@ export default function SettingsPage() {
 
               {/* Confirm New Password */}
               <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-700 mb-2">
+                <label
+                  htmlFor="confirmPassword"
+                  className="block text-sm font-medium text-slate-700 mb-2"
+                >
                   Confirm New Password
                 </label>
                 <div className="relative">
@@ -374,7 +403,7 @@ export default function SettingsPage() {
                 className="w-full bg-red-600 cursor-pointer text-white py-3 rounded-lg font-medium hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 <Lock className="w-4 h-4" />
-                {saving ? 'Updating...' : 'Update Password'}
+                {saving ? "Updating..." : "Update Password"}
               </button>
             </form>
           </div>
@@ -382,36 +411,44 @@ export default function SettingsPage() {
 
         {/* Account Info */}
         <div className="mt-6 bg-white rounded-2xl shadow-xl p-8">
-          <h2 className="text-xl font-semibold text-slate-900 mb-4">Account Details</h2>
+          <h2 className="text-xl font-semibold text-slate-900 mb-4">
+            Account Details
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-4 bg-slate-50 rounded-lg">
               <p className="text-sm text-slate-600 mb-1">User ID</p>
-              <p className="font-mono text-xs text-slate-900 break-all">{user?.id}</p>
+              <p className="font-mono text-xs text-slate-900 break-all">
+                {user?.id}
+              </p>
             </div>
             <div className="p-4 bg-slate-50 rounded-lg">
               <p className="text-sm text-slate-600 mb-1">Member Since</p>
               <p className="font-medium text-slate-900">
-                {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                }) : 'N/A'}
+                {user?.createdAt
+                  ? new Date(user.createdAt).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })
+                  : "N/A"}
               </p>
             </div>
             <div className="p-4 bg-slate-50 rounded-lg">
               <p className="text-sm text-slate-600 mb-1">Email Verified</p>
-              <span className={`inline-flex px-3 py-1 rounded-full text-sm font-medium ${
-                user?.isVerified 
-                  ? 'bg-green-100 text-green-700' 
-                  : 'bg-yellow-100 text-yellow-700'
-              }`}>
-                {user?.isVerified ? 'Verified' : 'Not Verified'}
+              <span
+                className={`inline-flex px-3 py-1 rounded-full text-sm font-medium ${
+                  user?.isVerified
+                    ? "bg-green-100 text-green-700"
+                    : "bg-yellow-100 text-yellow-700"
+                }`}
+              >
+                {user?.isVerified ? "Verified" : "Not Verified"}
               </span>
             </div>
             <div className="p-4 bg-slate-50 rounded-lg">
               <p className="text-sm text-slate-600 mb-1">Account Type</p>
               <span className="font-medium text-slate-900">
-                {user?.isAdmin ? 'Admin' : 'Free User'}
+                {user?.isAdmin ? "Admin" : "Free User"}
               </span>
             </div>
           </div>
