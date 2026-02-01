@@ -128,12 +128,16 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-neutral-950">
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        
+        @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
         * {
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-family:
+            "Inter",
+            -apple-system,
+            BlinkMacSystemFont,
+            sans-serif;
         }
-        
+
         @keyframes slideDown {
           from {
             opacity: 0;
@@ -144,7 +148,7 @@ export default function Dashboard() {
             transform: translateY(0);
           }
         }
-        
+
         @keyframes fadeIn {
           from {
             opacity: 0;
@@ -153,7 +157,7 @@ export default function Dashboard() {
             opacity: 1;
           }
         }
-        
+
         @keyframes scaleIn {
           from {
             opacity: 0;
@@ -164,37 +168,37 @@ export default function Dashboard() {
             transform: scale(1);
           }
         }
-        
+
         .animate-slideDown {
           animation: slideDown 0.4s ease-out;
         }
-        
+
         .animate-fadeIn {
           animation: fadeIn 0.5s ease-out;
         }
-        
+
         .animate-scaleIn {
           animation: scaleIn 0.3s ease-out;
         }
-        
+
         .stagger-1 {
           animation-delay: 0.1s;
           opacity: 0;
           animation-fill-mode: forwards;
         }
-        
+
         .stagger-2 {
           animation-delay: 0.2s;
           opacity: 0;
           animation-fill-mode: forwards;
         }
-        
+
         .stagger-3 {
           animation-delay: 0.3s;
           opacity: 0;
           animation-fill-mode: forwards;
         }
-        
+
         .stagger-4 {
           animation-delay: 0.4s;
           opacity: 0;
@@ -235,6 +239,15 @@ export default function Dashboard() {
                 <LogOut className="w-3.5 h-3.5" />
                 Logout
               </button>
+              {user?.isAdmin && (
+                <button
+                  onClick={() => router.push("/admin")}
+                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition flex items-center gap-2"
+                >
+                  <Shield className="w-4 h-4" />
+                  Admin Panel
+                </button>
+              )}
             </div>
           </div>
         </div>
